@@ -9,8 +9,16 @@
 # max_family_drop_pass_at_1: mức giảm pass@1 lớn nhất cho phép ở mỗi họ bài so với Base, trong [0, 1].
 #   Ví dụ 0.05: không họ bài nào được giảm quá 5 điểm phần trăm.
 # Số thập phân dùng dấu chấm.
-min_delta_pass_at_1: null
-min_ci_lower_pass_at_1: null
-min_delta_pass_at_4: null
-min_format_rate: null
-max_family_drop_pass_at_1: null
+#
+# Chọn trên dev (results/dev.json), trước khi xem held-out. Ngưỡng đặt theo tiêu chí
+# "có đáng thay base không", không chỉnh sát số dev:
+#   - Tăng ít nhất 3 điểm % pass@1 mới đáng đổi model (dev: GRPO +0.423, DAPO +0.445).
+#   - Cận dưới CI 95% > 0: cải thiện phải có ý nghĩa thống kê, không do chọn bài.
+#   - Không được giảm độ phủ pass@4 so với base.
+#   - Giữ hợp đồng C1: format rate >= 0.95 (base dev 0.994).
+#   - Không họ bài nào giảm pass@1 quá 5 điểm % so với base (bảo vệ họ held-out chưa gặp).
+min_delta_pass_at_1: 0.03
+min_ci_lower_pass_at_1: 0.0
+min_delta_pass_at_4: 0.0
+min_format_rate: 0.95
+max_family_drop_pass_at_1: 0.05
