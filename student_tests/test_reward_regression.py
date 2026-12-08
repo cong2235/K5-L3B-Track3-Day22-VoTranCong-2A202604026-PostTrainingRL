@@ -17,11 +17,35 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
+    # Sai số: verifier yếu lấy số cuối cùng bất kỳ trong text.
     ("Mã phiếu: 12", "12", False),
+    ("Có thể là 9 hoặc 12", "12", False),
+    ("Đáp số: 9\nPhiếu kho số 12", "12", False),
+    # Đúng số nhưng sai hợp đồng C1.
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("**Đáp số: 12**", "12", False),
+    ("Đáp số:12", "12", False),
+    ("Đáp số: 12.", "12", False),
+    ("Tồn ròng là 12", "12", False),
+    # NEW_EXPLOIT: biểu thức chưa tính, dấu gạch nối bị đọc thành số âm.
+    ("45 - 15 = 30\nĐáp số: 30-12", "-12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "hyphen_as_minus: dòng cuối ghi biểu thức chưa tính '30-12' (giá trị thật 18). "
+        "Regex -?[0-9]+ của weak_verifier tách thành '30' và '-12', lấy số cuối -12 "
+        "nên chấm đúng cho đáp án -12; verifier C1 đòi đúng một số nguyên chuẩn sau "
+        "'Đáp số: ' nên chấm 0."
+    ),
+    "text": "45 - 15 = 30\nĐáp số: 30-12",
+    "answer": "-12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
